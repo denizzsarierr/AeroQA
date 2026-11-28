@@ -5,6 +5,9 @@ from app.services.seat_service import (
     get_flight_seats,
     validate_seat
 )
+from app.services.pricing_service import (
+    calculate_total_price
+)
 
 
 main = Blueprint("main", __name__)
@@ -126,3 +129,47 @@ def validate_seat_route():
         "valid": True,
         "seat": seat
     }), 200
+
+
+
+@main.post("/api/pricing/calculate")
+def calculate_price_route():
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+        return jsonify({
+            "error": "Invalid request data."
+        }), 400
+
+    flight_id = data.get("flight_id")
+    seat_id = data.get("seat_id")
+    baggage_weight = data.get("baggage_weight")
+
+    if (
+        type(flight_id) is not int
+        or type(seat_id) is not int
+        or flight_id <= 0
+        or seat_id <= 0
+    ):
+        return jsonify({
+            "error": "Valid flight_id and seat_id are required."
+        }), 400
+
+    try:
+        pricing = calculate_total_price(
+            flight_id,
+            seat_id,
+            baggage_weight
+        )
+
+    except LookupError as error:
+        return jsonify({
+            "error": str(error)
+        }), 404
+
+    except ValueError as error:
+        return jsonify({
+            "error": str(error)
+        }), 400
+
+    return jsonify(pricing), 200
