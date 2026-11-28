@@ -1,6 +1,11 @@
 from flask import Blueprint, jsonify, render_template, request
 from app.services.flight_service import search_flights
 from app.services.passenger_service import validate_passenger
+from app.services.seat_service import (
+    get_flight_seats,
+    validate_seat
+)
+
 
 main = Blueprint("main", __name__)
 
@@ -54,4 +59,70 @@ def validate_passenger_route():
     return jsonify({
         "valid": True,
         "passenger": passenger
+    }), 200
+
+
+@main.get("/api/flights/<int:flight_id>/seats")
+def get_seats_route(flight_id):
+    try:
+        seats = get_flight_seats(flight_id)
+
+    except LookupError as error:
+        return jsonify({
+            "error": str(error)
+        }), 404
+
+    return jsonify({
+        "flight_id": flight_id,
+        "total_seats": len(seats),
+        "available_seats": sum(
+            seat["available"] for seat in seats
+        ),
+        "seats": seats
+    }), 200
+
+
+
+@main.post("/api/seats/validate")
+def validate_seat_route():
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+        return jsonify({
+            "valid": False,
+            "error": "Invalid request data."
+        }), 400
+
+    flight_id = data.get("flight_id")
+    seat_id = data.get("seat_id")
+
+    if (
+        type(flight_id) is not int
+        or type(seat_id) is not int
+        or flight_id <= 0
+        or seat_id <= 0
+    ):
+        return jsonify({
+            "valid": False,
+            "error": "Valid flight_id and seat_id are required."
+        }), 400
+
+    try:
+        seat = validate_seat(flight_id, seat_id)
+
+    except LookupError as error:
+        return jsonify({
+            "valid": False,
+            "error": str(error)
+        }), 404
+
+    except ValueError as error:
+        return jsonify({
+            "valid": False,
+            "error": str(error)
+        }), 400
+
+    return jsonify({
+        "valid": True,
+        "seat": seat
     }), 200
