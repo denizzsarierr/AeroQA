@@ -8,7 +8,12 @@ from app.services.seat_service import (
 from app.services.pricing_service import (
     calculate_total_price
 )
-
+from app.services.booking_service import (
+    create_booking,
+    get_booking,
+    PaymentError,
+    BookingConflictError
+)
 
 main = Blueprint("main", __name__)
 
@@ -173,3 +178,48 @@ def calculate_price_route():
         }), 400
 
     return jsonify(pricing), 200
+
+
+
+@main.post("/api/bookings")
+def create_booking_route():
+    data = request.get_json(silent=True)
+
+    try:
+        booking = create_booking(data)
+
+    except PaymentError as error:
+        return jsonify({
+            "error": str(error)
+        }), 402
+
+    except BookingConflictError as error:
+        return jsonify({
+            "error": str(error)
+        }), 409
+
+    except LookupError as error:
+        return jsonify({
+            "error": str(error)
+        }), 404
+
+    except ValueError as error:
+        return jsonify({
+            "error": str(error)
+        }), 400
+
+    return jsonify(booking), 201
+
+
+
+@main.get("/api/bookings/<int:booking_id>")
+def get_booking_route(booking_id):
+    try:
+        booking = get_booking(booking_id)
+
+    except LookupError as error:
+        return jsonify({
+            "error": str(error)
+        }), 404
+
+    return jsonify(booking), 200
