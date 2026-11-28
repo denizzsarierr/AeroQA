@@ -1,0 +1,6 @@
+flask
+pytest
+pytest-playwright
+pytest-html
+pytest-cov
+requests
