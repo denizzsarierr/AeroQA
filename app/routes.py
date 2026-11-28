@@ -14,6 +14,10 @@ from app.services.booking_service import (
     PaymentError,
     BookingConflictError
 )
+from app.services.checkin_service import (
+    create_checkin,
+    CheckInConflictError
+)
 
 main = Blueprint("main", __name__)
 
@@ -223,3 +227,35 @@ def get_booking_route(booking_id):
         }), 404
 
     return jsonify(booking), 200
+
+
+@main.post("/api/checkins")
+def create_checkin_route():
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+        return jsonify({
+            "error": "Invalid request data."
+        }), 400
+
+    try:
+        checkin = create_checkin(
+            data.get("booking_id")
+        )
+
+    except CheckInConflictError as error:
+        return jsonify({
+            "error": str(error)
+        }), 409
+
+    except LookupError as error:
+        return jsonify({
+            "error": str(error)
+        }), 404
+
+    except ValueError as error:
+        return jsonify({
+            "error": str(error)
+        }), 400
+
+    return jsonify(checkin), 201

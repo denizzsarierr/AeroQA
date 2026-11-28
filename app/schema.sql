@@ -47,3 +47,23 @@ CREATE TABLE IF NOT EXISTS bookings (
 CREATE UNIQUE INDEX IF NOT EXISTS unique_confirmed_seat
 ON bookings(seat_id)
 WHERE status = 'confirmed';
+
+
+CREATE TABLE IF NOT EXISTS check_ins (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    booking_id INTEGER NOT NULL UNIQUE,
+    boarding_token TEXT NOT NULL UNIQUE,
+    status TEXT NOT NULL DEFAULT 'checked_in',
+    checked_in_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    boarded_at TEXT,
+
+    FOREIGN KEY (booking_id) REFERENCES bookings(id),
+
+    CHECK (status IN ('checked_in', 'boarded')),
+
+    CHECK (
+        (status = 'checked_in' AND boarded_at IS NULL)
+        OR
+        (status = 'boarded' AND boarded_at IS NOT NULL)
+    )
+);
