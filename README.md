@@ -2,7 +2,7 @@
 
 **Airline Software Testing Suite**
 
-AeroQA is a software quality assurance project focused on
+ApronQA is a software quality assurance project focused on
 manual and automated testing of a simulated airline booking
 application.
 
