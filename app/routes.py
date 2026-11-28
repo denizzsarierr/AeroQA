@@ -18,6 +18,12 @@ from app.services.checkin_service import (
     create_checkin,
     CheckInConflictError
 )
+from app.services.boarding_service import (
+    get_boarding_pass,
+    board_passenger,
+    BoardingConflictError
+)
+
 
 main = Blueprint("main", __name__)
 
@@ -259,3 +265,49 @@ def create_checkin_route():
         }), 400
 
     return jsonify(checkin), 201
+
+
+@main.get("/api/bookings/<int:booking_id>/boarding-pass")
+def get_boarding_pass_route(booking_id):
+    try:
+        boarding_pass = get_boarding_pass(booking_id)
+
+    except LookupError as error:
+        return jsonify({
+            "error": str(error)
+        }), 404
+
+    return jsonify(boarding_pass), 200
+
+
+@main.post("/api/boarding")
+def board_passenger_route():
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+        return jsonify({
+            "error": "Invalid request data."
+        }), 400
+
+    try:
+        result = board_passenger(
+            data.get("boarding_token"),
+            data.get("flight_id")
+        )
+
+    except BoardingConflictError as error:
+        return jsonify({
+            "error": str(error)
+        }), 409
+
+    except LookupError as error:
+        return jsonify({
+            "error": str(error)
+        }), 404
+
+    except ValueError as error:
+        return jsonify({
+            "error": str(error)
+        }), 400
+
+    return jsonify(result), 200
