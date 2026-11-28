@@ -216,3 +216,87 @@ footer {
         padding: 20px;
     }
 }
+
+
+.operations-panel {
+    margin-top: 24px;
+    padding: 24px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+}
+
+.operations-panel[hidden] {
+    display: none;
+}
+
+.operations-panel form {
+    display: grid;
+    gap: 12px;
+}
+
+.simulation-warning {
+    color: #92400e;
+    background: #fffbeb;
+    padding: 10px;
+    border-radius: 6px;
+    font-size: 13px;
+}
+
+.boarding-pass-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #142d4e;
+    color: white;
+    padding: 18px;
+    border-radius: 8px;
+}
+
+.boarding-pass-route {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 32px;
+    font-weight: bold;
+    color: #142d4e;
+    padding: 24px 0;
+}
+
+.boarding-pass-grid {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fit, minmax(130px, 1fr)
+    );
+    gap: 16px;
+    padding: 16px 0;
+}
+
+.pass-field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.pass-field small {
+    color: #64748b;
+    text-transform: uppercase;
+}
+
+.pass-token {
+    background: #f1f5f9;
+    padding: 16px;
+    border-radius: 8px;
+    overflow-wrap: anywhere;
+    font-family: monospace;
+}
+
+.operation-success {
+    color: #15803d;
+    font-weight: 600;
+}
+
+.operation-error {
+    color: #b91c1c;
+    font-weight: 600;
+}

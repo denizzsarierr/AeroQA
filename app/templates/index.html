@@ -13,6 +13,10 @@
     <script defer
             src="{{ url_for('static', filename='app.js') }}">
     </script>
+    <script
+            src="{{ url_for('static', filename='operations.js') }}"
+            defer>
+    </script>
 </head>
 
 <body>
@@ -156,6 +160,108 @@
         <button id="restart-button" type="button">
             Create Another Booking
         </button>
+    </section>
+
+    <section id="simulation-section" class="operations-panel" hidden>
+        <h2>Simulation Clock</h2>
+
+        <p class="simulation-warning">
+            Test environment only. All times are UTC.
+        </p>
+
+        <form id="simulation-form">
+            <label for="simulation-time">
+                Simulated Date and Time (UTC)
+            </label>
+
+            <input
+                type="datetime-local"
+                id="simulation-time"
+                step="1"
+                required
+            >
+
+            <button type="submit">
+                Apply Simulation Time
+            </button>
+
+            <button type="button" id="reset-clock">
+                Reset Clock
+            </button>
+        </form>
+
+        <p id="clock-status"></p>
+    </section>
+
+
+    <section id="checkin-section" class="operations-panel">
+        <h2>Online Check-in</h2>
+
+        <form id="checkin-form">
+            <label for="checkin-booking-id">Booking ID</label>
+
+            <input
+                type="number"
+                id="checkin-booking-id"
+                min="1"
+                required
+            >
+
+            <button type="submit">Check In</button>
+
+            <button type="button" id="retrieve-pass">
+                Retrieve Boarding Pass
+            </button>
+        </form>
+
+        <p id="checkin-message" role="status"></p>
+    </section>
+
+
+    <section id="boarding-pass-section"
+            class="operations-panel" hidden>
+
+        <div class="boarding-pass-header">
+            <strong>ApronQA</strong>
+            <span>BOARDING PASS</span>
+        </div>
+
+        <div id="boarding-pass-details"></div>
+
+        <p class="simulation-warning">
+            SIMULATION ONLY — NOT VALID FOR TRAVEL
+        </p>
+    </section>
+
+
+    <section id="boarding-section" class="operations-panel">
+        <h2>Gate Agent – Boarding Validation</h2>
+
+        <form id="boarding-form">
+            <label for="boarding-flight-id">Flight ID</label>
+
+            <input
+                type="number"
+                id="boarding-flight-id"
+                min="1"
+                required
+            >
+
+            <label for="boarding-token">Boarding Token</label>
+
+            <input
+                type="text"
+                id="boarding-token"
+                autocomplete="off"
+                required
+            >
+
+            <button type="submit">
+                Validate Boarding
+            </button>
+        </form>
+
+        <p id="boarding-message" role="status"></p>
     </section>
 
 </main>

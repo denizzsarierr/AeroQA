@@ -23,6 +23,13 @@ from app.services.boarding_service import (
     board_passenger,
     BoardingConflictError
 )
+from flask import current_app
+
+from app.services.clock_service import (
+    get_current_time,
+    set_simulation_time,
+    reset_simulation_time
+)
 
 
 main = Blueprint("main", __name__)
@@ -246,7 +253,8 @@ def create_checkin_route():
 
     try:
         checkin = create_checkin(
-            data.get("booking_id")
+            data.get("booking_id"),
+            now=get_current_time()
         )
 
     except CheckInConflictError as error:
@@ -292,7 +300,8 @@ def board_passenger_route():
     try:
         result = board_passenger(
             data.get("boarding_token"),
-            data.get("flight_id")
+            data.get("flight_id"),
+            now=get_current_time()
         )
 
     except BoardingConflictError as error:
@@ -311,3 +320,54 @@ def board_passenger_route():
         }), 400
 
     return jsonify(result), 200
+
+
+@main.get("/api/simulation/time")
+def get_simulation_time_route():
+    return jsonify({
+        "enabled": current_app.config["SIMULATION_MODE"],
+        "simulated": (
+            current_app.config["SIMULATION_TIME"] is not None
+        ),
+        "current_time": get_current_time().isoformat()
+    }), 200
+
+
+@main.post("/api/simulation/time")
+def set_simulation_time_route():
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+        return jsonify({
+            "error": "Invalid request data."
+        }), 400
+
+    try:
+        simulated_time = set_simulation_time(
+            data.get("time")
+        )
+
+    except PermissionError as error:
+        return jsonify({"error": str(error)}), 403
+
+    except ValueError as error:
+        return jsonify({"error": str(error)}), 400
+
+    return jsonify({
+        "current_time": simulated_time.isoformat(),
+        "simulated": True
+    }), 200
+
+
+@main.delete("/api/simulation/time")
+def reset_simulation_time_route():
+    try:
+        reset_simulation_time()
+
+    except PermissionError as error:
+        return jsonify({"error": str(error)}), 403
+
+    return jsonify({
+        "current_time": get_current_time().isoformat(),
+        "simulated": False
+    }), 200
