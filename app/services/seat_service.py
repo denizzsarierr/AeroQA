@@ -2,6 +2,9 @@ from app.database import get_db
 
 
 def get_flight_seats(flight_id):
+    
+    if type(flight_id) is not int or not 1 <= flight_id <= 2**63 - 1:
+        raise ValueError("Invalid flight ID.")
     db = get_db()
 
     flight = db.execute(

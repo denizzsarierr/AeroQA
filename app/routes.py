@@ -92,6 +92,11 @@ def get_seats_route(flight_id):
     try:
         seats = get_flight_seats(flight_id)
 
+    except ValueError as error:
+        return jsonify({
+            "error": str(error)
+        }), 400
+
     except LookupError as error:
         return jsonify({
             "error": str(error)
